@@ -10,10 +10,12 @@ The attached screenshot is a visual reference for a compact timeline grid: label
 
 - The web client is Svelte 5 + TypeScript under `task-time-tracker-web/web`.
 - `web/html/index.html` is currently the only Vite HTML entry. `web/pages/main/main.ts` mounts `main.svelte`.
+- Add the timeline HTML entry at `web/html/timeline/index.html` and its Svelte/TypeScript entry under `web/pages/timeline/`, following the existing page structure. Register the nested HTML file as a Vite multi-page input so the build emits `build/timeline/index.html`.
 - The Go server serves the generated `task-time-tracker-web/build` directory and provides `GET /task-state`. The response contains `allTasks: TimeEntry[]` as well as the main page's day containers.
 - A `TimeEntry` has `id`, `title`, `timeStart`, `timeEnd`, and `duration`; timestamps are Unix seconds. A running task has an unset end and negative duration.
 - Task entries are currently ordered newest first in the backend. The timeline must explicitly sort chronologically for grouping and display.
-- Check how the Go static middleware handles a direct request to `/timeline`. Ensure opening `/timeline` directly and refreshing it work; add an explicit route or fallback if the current static setup does not support this.
+- Fiber's static middleware is configured with its default index name, `index.html`. The generated `build/timeline/index.html` should therefore be served for `/timeline/`; `/timeline` may redirect to the slash form as a directory URL. Verify direct navigation and refresh against the built app. Add an explicit Go route only if this static directory-index behavior does not work in the running app.
+- Because the HTML entry is nested one directory below `web/html/`, use the correct relative path from `web/html/timeline/index.html` to its page entry under `web/pages/timeline/` (or a suitable root-relative Vite path). Check emitted asset URLs in the built HTML.
 
 ## Confirmed behavior
 
@@ -70,8 +72,8 @@ Within each group, group leaf entries by exact displayed leaf title after trimmi
 
 ## Suggested implementation steps
 
-1. Confirm the route/build approach and direct-load behavior for `/timeline`.
-2. Add the timeline page entry point and a main-page navigation link.
+1. Add `web/html/timeline/index.html`, its corresponding entry under `web/pages/timeline/`, and register the HTML file in Vite's multi-page build. Confirm it emits `build/timeline/index.html` and is served by Fiber at `/timeline/` (including direct load and refresh).
+2. Add the main-page navigation link and timeline back link.
 3. Create a pure transformation helper that sorts entries, parses headings, builds the nested tree, groups leaf rows within each group, and computes group spans.
 4. Build the timeline grid and expandable nested rows, including the local-time axis, fit-to-data scale, empty groups, and striped active-task bar capped to 10 minutes.
 5. Handle overlapping intervals, equal timestamps, no-descendant groups, empty data, running entries, and titles with/without heading whitespace.
