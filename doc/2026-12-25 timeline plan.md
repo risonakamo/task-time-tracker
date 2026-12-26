@@ -1,3 +1,5 @@
+Plan has been implemented. Do not rely on this document to reflect the current state of the system anymore, check the codebase instead.  Do not continue to add to this document.
+
 # Timeline visualization plan
 
 ## Goal
